@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f0f0">
+  <title>Acesse sua conta | CredBrasil Fiança</title>
+  <link rel="icon" href="assets/landing/marca-simbolo.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="entrar.css">
+  <script src="entrar.js" defer></script>
+</head>
+<body>
+  <main class="access-layout">
+    <div class="access-visual">
+      <img class="access-photo" src="assets/entrar/corretor-em-visita.jpg" width="1086" height="1448" fetchpriority="high" alt="">
+      <a class="brand access-brand" href="index.html" aria-label="CredBrasil Fiança — Início">
+        <img src="assets/LOGO%20HORIZONTAL.svg" alt="" width="9767" height="5002">
+      </a>
+    </div>
+
+    <div class="access-content">
+      <a class="button button-outline-dark access-return" href="index.html">Voltar ao site</a>
+
+      <form class="access-form" id="login-form" method="post" aria-labelledby="login-title">
+        <h1 id="login-title">Acesse sua conta</h1>
+
+        <fieldset class="access-profiles">
+          <legend>Perfil de acesso</legend>
+          <div class="access-profile-options">
+            <label>
+              <input type="radio" name="perfil" value="corretor" checked>
+              <span>Corretor</span>
+            </label>
+            <label>
+              <input type="radio" name="perfil" value="imobiliaria">
+              <span>Imobiliária</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="access-field">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" placeholder="Seu e-mail" required>
+        </div>
+
+        <div class="access-field">
+          <label for="login-password">Senha</label>
+          <div class="access-password">
+            <input id="login-password" name="senha" type="password" autocomplete="current-password" placeholder="••••••••••" required>
+            <button class="password-toggle" id="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="login-password" aria-pressed="false" disabled>
+              <img src="assets/entrar/mostrar-senha.svg" width="22" height="22" alt="">
+            </button>
+          </div>
+        </div>
+
+        <div class="access-options">
+          <label class="access-remember">
+            <input type="checkbox" name="manter-conectado">
+            Manter conectado
+          </label>
+          <button class="access-recovery-link" id="open-recovery" type="button" aria-haspopup="dialog" aria-controls="recovery-dialog" disabled>Esqueci a senha</button>
+        </div>
+
+        <div class="access-submit">
+          <button class="button button-amber" type="submit" disabled>Entrar</button>
+          <p class="access-feedback" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <dialog class="recovery-dialog" id="recovery-dialog" aria-labelledby="recovery-title" aria-describedby="recovery-description">
+    <div class="recovery-content">
+      <div class="recovery-header">
+        <h2 id="recovery-title">Redefinir senha</h2>
+        <button class="recovery-close" id="close-recovery" type="button" autofocus>Fechar</button>
+      </div>
+      <p class="recovery-description" id="recovery-description">Informe o e-mail da sua conta.</p>
+
+      <form id="recovery-form" method="post" aria-labelledby="recovery-title">
+        <div class="access-field">
+          <label for="recovery-email">E-mail</label>
+          <input id="recovery-email" name="email" type="email" autocomplete="email" placeholder="Seu e-mail" required>
+        </div>
+        <div class="access-submit">
+          <button class="button button-amber" type="submit" disabled>Enviar link</button>
+          <p class="access-feedback" id="recovery-feedback" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>

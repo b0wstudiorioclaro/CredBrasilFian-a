@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A CredBrasil Fiança oferece uma alternativa ao fiador tradicional para simplificar a locação de imóveis.">
+  <meta name="theme-color" content="#141212">
+  <title>CredBrasil Fiança | Garantia locatícia</title>
+  <link rel="icon" href="assets/landing/marca-simbolo.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollSmoother.min.js" defer></script>
+  <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <dialog class="preloader" id="page-intro" aria-label="Abertura da CredBrasil Fiança">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/LOGO%20PADR%C3%83O.svg">
+      <img data-src="assets/landing/preloader-logo.svg" width="9132" height="5740" fetchpriority="high" alt="">
+    </picture>
+  </dialog>
+  <script>
+    {
+      const intro = document.getElementById("page-intro");
+
+      if (typeof intro.showModal === "function") {
+        const logo = intro.querySelector("img");
+        const logoUrl = new URL(logo.dataset.src, document.baseURI);
+        const navigation = performance.getEntriesByType("navigation")[0];
+
+        if (navigation?.type === "reload") {
+          logoUrl.searchParams.set("reload", String(Math.trunc(performance.timeOrigin)));
+        }
+
+        logo.src = logoUrl.href;
+
+        const closeIntro = () => {
+          if (intro.open) intro.close();
+        };
+
+        intro.addEventListener("animationend", (event) => {
+          if (event.target === intro && event.animationName === "preloader-exit" && !event.pseudoElement) {
+            closeIntro();
+          }
+        });
+
+        intro.showModal();
+        const fallback = window.setTimeout(closeIntro, 2700);
+        intro.addEventListener("close", () => window.clearTimeout(fallback), { once: true });
+      }
+    }
+  </script>
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="CredBrasil Fiança — Início">
+        <img src="assets/LOGO%20HORIZONTAL.svg" alt="" width="9767" height="5002">
+      </a>
+
+      <div class="header-actions">
+        <a class="button button-login" href="entrar.html">
+          <img src="assets/landing/cadeado.svg" alt="" width="18" height="18">
+          Entrar
+        </a>
+        <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="main-nav" id="menu-principal" aria-label="Navegação principal">
+        <ul>
+          <li><a href="#como-funciona">Como funciona</a></li>
+          <li><a href="#vantagens">Vantagens</a></li>
+          <li><a href="#imobiliarias">Para imobiliárias</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <main id="conteudo" tabindex="-1">
+        <section class="hero" id="inicio" aria-labelledby="titulo-principal" tabindex="-1">
+          <div class="hero-media">
+            <img src="assets/landing/casal-na-porta.jpg" alt="" width="1672" height="941" fetchpriority="high">
+          </div>
+          <div class="container hero-inner">
+            <div class="hero-copy">
+              <h1 id="titulo-principal" data-reveal>Uma porta para <span class="hero-accent">o próximo imóvel.</span></h1>
+              <p data-reveal>Encontre um lugar que tenha a sua cara. A CredBrasil Fiança oferece uma alternativa ao fiador tradicional para você seguir com a&nbsp;locação.</p>
+              <div class="button-group">
+                <a class="button button-amber" href="#como-funciona">Quero alugar</a>
+                <a class="button button-outline-light" href="#imobiliarias">Sou imobiliária</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="sobre" aria-labelledby="sobre-titulo" tabindex="-1">
+          <div class="container about">
+            <div class="about-intro">
+              <h2 class="section-title" id="sobre-titulo" data-reveal>Mais facilidade para abrir novas&nbsp;portas.</h2>
+              <div class="about-copy">
+                <p data-reveal>Uma mudança começa muito antes da primeira caixa. A CredBrasil Fiança conecta inquilinos, proprietários, corretores e imobiliárias na etapa de garantia da&nbsp;locação.</p>
+                <p data-reveal>Para quem encontrou o imóvel, é uma alternativa ao fiador&nbsp;tradicional.</p>
+              </div>
+            </div>
+            <div class="photo about-photo" data-speed="clamp(0.96)">
+              <img src="assets/landing/primeiro-dia-em-casa.png" alt="Casal sentado entre caixas da mudança no novo lar" width="1600" height="900" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </section>
+
+        <section class="section process" id="como-funciona" aria-labelledby="processo-titulo" tabindex="-1">
+          <div class="process-stage">
+            <div class="container process-inner">
+              <div class="photo process-photo">
+                <img src="assets/landing/visita-com-corretor.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+                <img src="assets/landing/envio-de-documentos.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async" style="--process-focus-mobile: 50%">
+                <img src="assets/landing/mudanca-para-o-novo-imovel.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async" style="--process-focus: 63%; --process-focus-mobile: 37%">
+              </div>
+              <div class="process-content">
+                <h2 class="section-title" id="processo-titulo" data-reveal>Do interesse pelo<br class="desktop-break"> imóvel à<br class="desktop-break"> próxima&nbsp;conquista.</h2>
+                <ol class="steps" role="list">
+                  <li class="step">
+                    <span class="step-number" aria-hidden="true">01</span>
+                    <div class="step-copy">
+                      <h3>Encontre seu imóvel</h3>
+                      <p>Escolha o imóvel e inicie o processo de locação com a&nbsp;imobiliária.</p>
+                    </div>
+                    <span class="step-icon"><img src="assets/landing/etapa-imovel.svg" alt="" width="24" height="24" loading="lazy"></span>
+                  </li>
+                  <li class="step">
+                    <span class="step-number" aria-hidden="true">02</span>
+                    <div class="step-copy">
+                      <h3>Solicite sua garantia</h3>
+                      <p>Encaminhe as informações solicitadas para a análise da&nbsp;garantia.</p>
+                    </div>
+                    <span class="step-icon"><img src="assets/landing/etapa-garantia.svg" alt="" width="24" height="24" loading="lazy"></span>
+                  </li>
+                  <li class="step">
+                    <span class="step-number" aria-hidden="true">03</span>
+                    <div class="step-copy">
+                      <h3>Avance para a locação</h3>
+                      <p>Com a garantia aprovada e as etapas contratuais concluídas, siga para seu novo&nbsp;imóvel.</p>
+                    </div>
+                    <span class="step-icon"><img src="assets/landing/etapa-locacao.svg" alt="" width="24" height="24" loading="lazy"></span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="vantagens" aria-labelledby="vantagens-titulo" tabindex="-1">
+          <div class="container benefits">
+            <h2 class="section-title" id="vantagens-titulo" data-reveal>Uma solução pensada para<br class="desktop-break"> todos os lados da&nbsp;locação.</h2>
+            <div class="benefits-grid">
+              <article class="benefit">
+                <span class="benefit-icon" aria-hidden="true" style="--benefit-icon: url('assets/landing/vantagem-inquilinos.svg')"></span>
+                <div>
+                  <h3 data-reveal>Para inquilinos</h3>
+                  <p data-reveal>Uma alternativa de garantia locatícia para alugar sem depender de um fiador&nbsp;tradicional.</p>
+                </div>
+              </article>
+              <article class="benefit">
+                <span class="benefit-icon" aria-hidden="true" style="--benefit-icon: url('assets/landing/vantagem-imobiliarias.svg')"></span>
+                <div>
+                  <h3 data-reveal>Para imobiliárias<br class="desktop-break"> e&nbsp;corretores</h3>
+                  <p data-reveal>Uma forma de organizar os pedidos de garantia e orientar os clientes durante as&nbsp;negociações.</p>
+                </div>
+              </article>
+              <article class="benefit">
+                <span class="benefit-icon" aria-hidden="true" style="--benefit-icon: url('assets/landing/vantagem-proprietarios.svg')"></span>
+                <div>
+                  <h3 data-reveal>Para proprietários</h3>
+                  <p data-reveal>Uma garantia que ajuda a estruturar a locação do imóvel e a proteger as obrigações do&nbsp;contrato.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="container" id="imobiliarias" aria-labelledby="imobiliarias-titulo" tabindex="-1">
+          <div class="partner-panel">
+            <div class="photo partner-photo">
+              <img src="assets/landing/entrega-das-chaves.png" alt="Corretora entregando as chaves do imóvel a uma cliente" width="1440" height="1080" loading="lazy" decoding="async">
+            </div>
+            <div class="partner-copy">
+              <h2 id="imobiliarias-titulo" data-reveal>Mais oportunidades<br class="desktop-break"> para sua imobiliária.</h2>
+              <p data-reveal>Ofereça uma alternativa ao fiador tradicional e ajude seus clientes a seguir para a próxima etapa da&nbsp;locação.</p>
+              <button class="button button-amber" type="button" data-destino="parceria">Quero ser parceiro</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="duvidas" aria-labelledby="duvidas-titulo" tabindex="-1">
+          <div class="container faq">
+            <h2 class="section-title" id="duvidas-titulo" data-reveal>Dúvidas sobre a&nbsp;locação.</h2>
+            <div class="faq-list">
+              <details name="duvidas">
+                <summary>O que é garantia locatícia? <span class="faq-icon"><img src="assets/landing/expandir.svg" alt="" width="18" height="18" loading="lazy"></span></summary>
+                <p>É uma garantia vinculada ao contrato de aluguel que ajuda a proteger o proprietário em caso de descumprimento das obrigações previstas no&nbsp;contrato.</p>
+              </details>
+              <details name="duvidas">
+                <summary>Como funciona a CredBrasil Fiança? <span class="faq-icon"><img src="assets/landing/expandir.svg" alt="" width="18" height="18" loading="lazy"></span></summary>
+                <p>Depois de escolher o imóvel, consulte a imobiliária sobre a CredBrasil Fiança. A solicitação passa por análise. Se aprovada, siga com as etapas contratuais da&nbsp;locação.</p>
+              </details>
+              <details name="duvidas">
+                <summary>Preciso apresentar um fiador? <span class="faq-icon"><img src="assets/landing/expandir.svg" alt="" width="18" height="18" loading="lazy"></span></summary>
+                <p>A CredBrasil Fiança é uma alternativa ao fiador tradicional. Confirme com a imobiliária responsável se essa modalidade está disponível para o imóvel&nbsp;escolhido.</p>
+              </details>
+              <details name="duvidas">
+                <summary>Como funciona a análise? <span class="faq-icon"><img src="assets/landing/expandir.svg" alt="" width="18" height="18" loading="lazy"></span></summary>
+                <p>A solicitação é avaliada com base nas informações encaminhadas. Consulte a imobiliária para saber quais dados são necessários para o seu&nbsp;pedido.</p>
+              </details>
+              <details name="duvidas">
+                <summary>Minha imobiliária pode se tornar parceira? <span class="faq-icon"><img src="assets/landing/expandir.svg" alt="" width="18" height="18" loading="lazy"></span></summary>
+                <p>Imobiliárias interessadas podem consultar a CredBrasil sobre como oferecer a garantia nos seus processos de&nbsp;locação.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="contact" id="contato" aria-labelledby="contato-titulo" tabindex="-1">
+          <div class="container">
+            <div class="contact-panel">
+              <div class="contact-copy">
+                <h2 id="contato-titulo" data-reveal>A próxima porta pode ser a&nbsp;sua.</h2>
+                <p data-reveal>Descubra uma nova forma de simplificar o processo de&nbsp;locação.</p>
+              </div>
+              <div class="button-group">
+                <a class="button button-dark" href="#como-funciona">Começar agora</a>
+                <button class="button button-outline-dark" type="button" data-destino="atendimento">Falar com a CredBrasil</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container">
+          <div class="footer-main">
+            <div class="footer-brand">
+              <a class="brand" href="#inicio" aria-label="CredBrasil Fiança — Início">
+                <img src="assets/LOGO%20HORIZONTAL.svg" alt="" width="9767" height="5002" loading="lazy">
+              </a>
+              <p>Garantia locatícia para simplificar o aluguel de&nbsp;imóveis.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Conheça a CredBrasil">
+              <h2>Conheça a CredBrasil</h2>
+              <ul>
+                <li><a href="#sobre">Sobre</a></li>
+                <li><a href="#como-funciona">Como funciona</a></li>
+                <li><a href="#vantagens">Vantagens</a></li>
+                <li><a href="#imobiliarias">Para imobiliárias</a></li>
+              </ul>
+            </nav>
+            <nav class="footer-nav" aria-label="Acesso e atendimento">
+              <h2>Acesso e atendimento</h2>
+              <ul>
+                <li><a href="entrar.html">Acesso à plataforma</a></li>
+                <li><a href="#contato">Contato</a></li>
+                <li><a href="#duvidas">Perguntas frequentes</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <p>© 2026 CredBrasil Fiança.</p>
+            <ul class="footer-legal" aria-label="Documentos">
+              <li><button type="button" data-destino="privacidade">Política de Privacidade</button></li>
+              <li><button type="button" data-destino="termos">Termos de Uso</button></li>
+            </ul>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <dialog class="destination-dialog" id="aviso-destino" aria-labelledby="aviso-titulo" aria-describedby="aviso-mensagem">
+    <h2 id="aviso-titulo"></h2>
+    <p id="aviso-mensagem"></p>
+    <form method="dialog">
+      <button class="button button-dark" type="submit" autofocus>Fechar</button>
+    </form>
+  </dialog>
+</body>
+</html>

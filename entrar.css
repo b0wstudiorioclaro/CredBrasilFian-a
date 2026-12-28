@@ -1,0 +1,394 @@
+:root {
+  --access-border: rgb(20 18 18 / 47%);
+}
+
+.access-layout {
+  --access-inset: clamp(1.25rem, 3.5vw, 3.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 31fr) minmax(0, 32fr);
+  min-block-size: 100svh;
+}
+
+.access-visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.access-photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.access-visual::after {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 11.5625rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(20 18 18 / 82%),
+    rgb(20 18 18 / 35%) 61%,
+    transparent
+  );
+  pointer-events: none;
+  content: "";
+}
+
+.access-brand {
+  --focus: var(--paper);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 2.875rem;
+  inset-inline-start: var(--access-inset);
+}
+
+.access-content {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6rem var(--access-inset);
+}
+
+.access-return {
+  position: absolute;
+  inset-block-start: 2.3125rem;
+  inset-inline-end: var(--access-inset);
+  inline-size: 8.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem;
+  border-color: var(--access-border);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+}
+
+.access-form {
+  display: grid;
+  gap: 1.375rem;
+  inline-size: min(100%, 28rem);
+}
+
+.access-form h1, .recovery-header h2 {
+  font-family: var(--display-font);
+  font-weight: 600;
+}
+
+.access-form h1 {
+  font-size: 3.0625rem;
+  line-height: 3.4375rem;
+  letter-spacing: -0.15625rem;
+}
+
+.access-profiles {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.access-profiles legend, .access-field label {
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.access-profile-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block-start: 0.5rem;
+  padding: 0.3125rem;
+  border-radius: 1rem;
+  background: rgb(20 18 18 / 7%);
+}
+
+.access-profile-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.access-profile-options input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+.access-profile-options span {
+  display: grid;
+  place-items: center;
+  min-block-size: 3.25rem;
+  padding: 0.375rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+.access-profile-options input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.access-profile-options input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.access-field {
+  display: grid;
+  gap: 0.5625rem;
+}
+
+.access-field input {
+  display: block;
+  inline-size: 100%;
+  block-size: 3.4375rem;
+  padding: 0 0.9375rem;
+  border: 1px solid var(--access-border);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.375rem;
+}
+
+.access-field input::placeholder {
+  color: rgb(20 18 18 / 65%);
+  opacity: 1;
+}
+
+.access-password {
+  position: relative;
+}
+
+.access-password input {
+  padding-inline-end: 3.625rem;
+}
+
+.access-password input[type="password"], .access-password input::placeholder {
+  letter-spacing: 2.2px;
+}
+
+.access-password input::placeholder {
+  color: rgb(20 18 18 / 85%);
+}
+
+.password-toggle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.4375rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 0.5rem;
+  transform: translateY(-50%);
+}
+
+.password-toggle[aria-pressed="true"]::after {
+  position: absolute;
+  inline-size: 1.125rem;
+  block-size: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  content: "";
+}
+
+.access-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 0.625rem;
+}
+
+.access-remember, .access-recovery-link, .recovery-close {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.access-remember {
+  gap: 0.625rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.access-remember input {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  border: 1px solid rgb(20 18 18 / 65%);
+  border-radius: 0.3125rem;
+  background: var(--paper);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.access-remember input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.access-remember input:checked::before {
+  inline-size: 0.625rem;
+  block-size: 0.375rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+  content: "";
+}
+
+.access-recovery-link {
+  margin-inline-start: auto;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.access-submit .button {
+  inline-size: 100%;
+}
+
+.access-feedback:not(:empty) {
+  margin-block-start: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.recovery-dialog {
+  inline-size: min(32.5rem, calc(100% - 2rem));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.recovery-dialog::backdrop {
+  background: rgb(20 18 18 / 56%);
+}
+
+html:has(.recovery-dialog[open]) {
+  overflow: hidden;
+}
+
+.recovery-content {
+  padding: 2.1875rem clamp(1.125rem, 5vw, 2.25rem) 2.5rem;
+}
+
+.recovery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.recovery-header h2 {
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.078125rem;
+}
+
+.recovery-close {
+  flex: none;
+  justify-content: center;
+  min-inline-size: 4.375rem;
+  font-weight: 500;
+}
+
+.recovery-close:hover {
+  text-decoration: underline;
+}
+
+.recovery-description {
+  margin-block: 1.0625rem 1.3125rem;
+  color: rgb(20 18 18 / 72%);
+  line-height: 1.375rem;
+}
+
+.recovery-content .access-submit {
+  margin-block-start: 1.9375rem;
+}
+
+@media (width > 50rem) and (min-aspect-ratio: 17/10) {
+  .access-photo {
+    object-position: center 20%;
+  }
+}
+
+@media (width <= 50rem) {
+  .access-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .access-visual {
+    min-block-size: clamp(11rem, 36vw, 16rem);
+  }
+
+  .access-photo {
+    object-position: center 7%;
+  }
+
+  .access-brand {
+    inset-block-start: 1.25rem;
+  }
+
+  .access-content {
+    align-content: start;
+    gap: 1.5rem;
+    padding-block: 1rem 2.5rem;
+  }
+
+  .access-return {
+    position: static;
+    justify-self: end;
+  }
+
+  .access-form h1 {
+    font-size: clamp(2rem, 10vw, 3.0625rem);
+    line-height: 1.12;
+    letter-spacing: -0.05em;
+  }
+}
+
+@media (width <= 32rem) {
+  .recovery-header h2 {
+    font-size: clamp(1.625rem, 6.5vw, 2.125rem);
+    line-height: 1.18;
+  }
+
+  .recovery-close {
+    min-inline-size: 3.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .access-profile-options input:checked + span {
+    border: 1px solid Highlight;
+  }
+
+  .access-remember input {
+    appearance: auto;
+  }
+
+  .access-remember input:checked::before {
+    content: none;
+  }
+}
