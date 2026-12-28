@@ -1,6 +1,9 @@
 // O Live Server acrescenta uma barra ao abrir a pasta do login.
 const loginPath = location.pathname.replace(/\/login\/(?:index\.html)?$/, "/login");
 if (loginPath !== location.pathname && /^https?:$/.test(location.protocol)) {
+  // Fixa a base antes de mudar o endereço, para os links relativos continuarem válidos.
+  const base = document.querySelector("base");
+  if (base) base.href = base.href;
   history.replaceState(history.state, "", `${loginPath}${location.search}${location.hash}`);
 }
 

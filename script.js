@@ -10,16 +10,6 @@ const destinations = {
     title: "Quero ser parceiro",
     message: "O canal de atendimento para imobiliárias está pendente de configuração.",
   },
-  privacidade: {
-    url: "",
-    title: "Política de Privacidade",
-    message: "O endereço da Política de Privacidade está pendente de configuração.",
-  },
-  termos: {
-    url: "",
-    title: "Termos de Uso",
-    message: "O endereço dos Termos de Uso está pendente de configuração.",
-  },
 };
 
 const header = document.querySelector(".site-header");
@@ -42,8 +32,14 @@ function setMenu(open) {
 header.classList.add("menu-ready");
 setMenu(false);
 
-menuToggle.addEventListener("click", () => setMenu(navigation.hidden));
-mobileMenu.addEventListener("change", () => setMenu(false));
+menuToggle.addEventListener("click", () => {
+  header.classList.add("menu-animated");
+  setMenu(navigation.hidden);
+});
+mobileMenu.addEventListener("change", () => {
+  header.classList.remove("menu-animated");
+  setMenu(false);
+});
 
 navigation.addEventListener("click", (event) => {
   if (event.target.closest("a")) setMenu(false);
@@ -101,5 +97,55 @@ document.querySelectorAll("[data-destino]").forEach((button) => {
     dialogTitle.textContent = destination.title;
     dialogMessage.textContent = destination.message;
     dialog.showModal();
+  });
+});
+
+// Perguntas frequentes: abre e fecha com altura animada, uma por vez.
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const questions = Array.from(document.querySelectorAll(".faq-list details"));
+const questionAnimations = new Map();
+
+function toggleQuestion(details, open) {
+  const from = details.getBoundingClientRect().height;
+  questionAnimations.get(details)?.cancel();
+  details.classList.remove("is-animating", "is-closing");
+
+  details.open = false;
+  const closed = details.getBoundingClientRect().height;
+  details.open = true;
+  const to = open ? details.getBoundingClientRect().height : closed;
+
+  if (reducedMotion.matches) {
+    details.open = open;
+    return;
+  }
+
+  details.classList.add("is-animating");
+  details.classList.toggle("is-closing", !open);
+
+  const animation = details.animate({ height: [`${from}px`, `${to}px`] }, {
+    duration: open ? 480 : 360,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+  });
+  questionAnimations.set(details, animation);
+  animation.onfinish = () => {
+    questionAnimations.delete(details);
+    if (!open) details.open = false;
+    details.classList.remove("is-animating", "is-closing");
+  };
+}
+
+questions.forEach((details) => {
+  details.removeAttribute("name");
+  details.querySelector("summary").addEventListener("click", (event) => {
+    event.preventDefault();
+    const open = !details.open || details.classList.contains("is-closing");
+
+    if (open) {
+      questions
+        .filter((other) => other !== details && other.open && !other.classList.contains("is-closing"))
+        .forEach((other) => toggleQuestion(other, false));
+    }
+    toggleQuestion(details, open);
   });
 });

@@ -10,18 +10,19 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="entrar.css">
   <script src="entrar.js" defer></script>
+  <script src="consent.js" defer></script>
 </head>
 <body>
   <main class="access-layout">
     <div class="access-visual">
-      <img class="access-photo" src="assets/entrar/corretor-em-visita.jpg" width="1086" height="1448" fetchpriority="high" alt="">
+      <img class="access-photo" src="assets/entrar/corretor-em-visita.webp" width="1086" height="1448" fetchpriority="high" alt="">
       <a class="brand access-brand" href="index.html" aria-label="CredBrasil Fiança — Início">
         <img src="assets/LOGO%20HORIZONTAL.svg" alt="" width="9767" height="5002">
       </a>
     </div>
 
     <div class="access-content">
-      <a class="button button-outline-dark access-return" href="index.html">Voltar ao site</a>
+      <a class="button button-outline-dark access-return" href="index.html">Ir para o site</a>
 
       <form class="access-form" id="login-form" method="post" aria-labelledby="login-title">
         <h1 id="login-title">Acesse sua conta</h1>
@@ -67,6 +68,8 @@
           <button class="button button-amber" type="submit" disabled>Entrar</button>
           <p class="access-feedback" role="status"></p>
         </div>
+
+        <p class="access-legal">Saiba como tratamos seus dados na <a href="privacidade.html">Política de Privacidade</a>. Veja também os <a href="termos.html">Termos de Uso</a> e as <button type="button" data-consent-open>Preferências de cookies</button>.</p>
       </form>
     </div>
   </main>

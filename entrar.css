@@ -267,6 +267,18 @@
   font-size: 0.9375rem;
 }
 
+.access-legal {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.access-legal :is(a, button) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .recovery-dialog {
   inline-size: min(32.5rem, calc(100% - 2rem));
   max-inline-size: none;
@@ -390,5 +402,15 @@ html:has(.recovery-dialog[open]) {
 
   .access-remember input:checked::before {
     content: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .access-profile-options span {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .access-field input {
+    transition: border-color 0.25s ease;
   }
 }

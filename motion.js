@@ -19,40 +19,8 @@
   const steps = Array.from(process.querySelectorAll(".step"));
   const photos = Array.from(process.querySelectorAll(".process-photo img"));
 
-  function wordPositions(element) {
-    const { left, top } = element.getBoundingClientRect();
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const range = document.createRange();
-    const positions = [];
-
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      for (const word of node.data.matchAll(/[^ \t\r\n\f]+/g)) {
-        range.setStart(node, word.index);
-        range.setEnd(node, word.index + word[0].length);
-        const bounds = range.getBoundingClientRect();
-        if (bounds.width) positions.push([bounds.left - left, bounds.top - top]);
-      }
-    }
-
-    return positions;
-  }
-
-  function blurReveal(targets, direction, delay, stagger, onComplete) {
-    return gsap.fromTo(targets, {
-      opacity: 0,
-      y: direction * -28,
-      filter: "blur(9px)",
-    }, {
-      keyframes: [
-        { y: direction * 4, opacity: 0.6, filter: "blur(4px)", duration: 0.27, ease: "power2.out" },
-        { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power1.out" },
-      ],
-      delay,
-      stagger,
-      overwrite: "auto",
-      onComplete,
-    });
-  }
+  // Textos e painéis já revelados não se repetem ao rolar de volta.
+  const revealed = new WeakSet();
 
   function pinSteps(compact) {
     process.classList.add("has-pinned-steps");
@@ -72,7 +40,7 @@
         start: () => `top ${header.offsetHeight}`,
         end: () => `+=${Math.round(gsap.utils.clamp(800, 1500, window.innerHeight * (compact ? 1.1 : 1.35)))}`,
         pin: true,
-        scrub: 0.25,
+        scrub: 0.7,
         invalidateOnRefresh: true,
       },
     });
@@ -109,14 +77,15 @@
       const root = document.documentElement;
       let smoother;
       let anchorFocus;
+      let anchorScroll;
 
       if (smoothDesktop && ScrollSmoother) {
         root.classList.add("has-scroll-smoother");
         smoother = ScrollSmoother.create({
           wrapper: "#smooth-wrapper",
           content: "#smooth-content",
-          smooth: 0.72,
-          ease: "power2.out",
+          smooth: 1,
+          ease: "expo",
           effects: true,
           onUpdate: scheduleNavigationUpdate,
           onFocusIn: (_smoother, event) => event.target !== anchorFocus,
@@ -129,7 +98,15 @@
           const position = `top ${header.offsetHeight + 16}px`;
 
           if (animate) {
-            smoother.scrollTo(target, true, position);
+            const top = gsap.utils.clamp(0, ScrollTrigger.maxScroll(window), smoother.offset(target, position));
+            const distance = Math.abs(top - smoother.scrollTop());
+
+            anchorScroll?.kill();
+            anchorScroll = gsap.to(smoother, {
+              scrollTop: top,
+              duration: gsap.utils.clamp(0.7, 1.5, 0.6 + distance / 4000),
+              ease: "power3.inOut",
+            });
           } else {
             const top = gsap.utils.clamp(0, ScrollTrigger.maxScroll(window), smoother.offset(target, position));
             if (Math.abs(window.scrollY - top) > 1) smoother.scrollTo(top, false);
@@ -138,6 +115,9 @@
           target.scrollIntoView({ behavior: "instant" });
         }
       };
+
+      // Qualquer gesto do visitante interrompe a rolagem automática.
+      const stopAnchorScroll = () => anchorScroll?.kill();
 
       const alignHash = () => {
         const target = document.getElementById(location.hash.slice(1));
@@ -164,6 +144,9 @@
 
       if (smoother) {
         document.addEventListener("click", navigateAnchor);
+        window.addEventListener("wheel", stopAnchorScroll, { passive: true });
+        window.addEventListener("keydown", stopAnchorScroll);
+        window.addEventListener("pointerdown", stopAnchorScroll);
         window.addEventListener("hashchange", alignHash);
       }
 
@@ -172,118 +155,63 @@
       text.push(...process.querySelectorAll(pinned ? ".step:first-child .step-copy > *" : ".step-copy > *"));
       const activeSplits = new Map();
       const panels = [
-        { element: document.querySelector(".about-photo"), x: 0, yPercent: 6 },
-        { element: document.querySelector(".partner-panel"), x: 0, yPercent: 5 },
-        { element: document.querySelector(".contact-panel"), x: compact ? 0 : 34, yPercent: compact ? 8 : 0 },
+        { element: document.querySelector(".about-photo"), yPercent: 5 },
+        { element: document.querySelector(".partner-panel"), yPercent: 5 },
+        { element: document.querySelector(".contact-panel"), yPercent: 6 },
       ];
 
-      context.add("revealText", (element, direction, delay = 0) => {
-        if (SplitText && element !== heroLead && element.matches("h1, h2, h3, p")) {
-          activeSplits.get(element)?.revert();
-          const isHeroTitle = element === heroTitle;
-          const originalPositions = isHeroTitle ? [] : wordPositions(element);
-          let preservesLayout = true;
+      context.add("revealText", (element, delay = 0) => {
+        if (revealed.has(element)) return;
+        revealed.add(element);
 
-          const restoreText = (split) => {
-            if (activeSplits.get(element) === split) {
-              activeSplits.delete(element);
-              split.revert();
-            }
-          };
-
-          const split = SplitText.create(element, {
-            type: isHeroTitle ? "lines,words,chars" : "words",
-            tag: "span",
-            linesClass: "reveal-line",
-            wordsClass: "reveal-word",
-            charsClass: "reveal-char",
-            mask: isHeroTitle ? "lines" : undefined,
-            autoSplit: isHeroTitle,
-            reduceWhiteSpace: false,
-            onSplit: (self) => {
-              if (isHeroTitle) {
-                return gsap.fromTo(self.chars, {
-                  opacity: 0,
-                  yPercent: direction * 100,
-                  rotationX: direction * -65,
-                  transformOrigin: direction > 0 ? "50% 100%" : "50% 0%",
-                  transformPerspective: 520,
-                  filter: "blur(12px)",
-                }, {
-                  opacity: 1,
-                  yPercent: 0,
-                  rotationX: 0,
-                  filter: "blur(0px)",
-                  duration: 0.76,
-                  delay,
-                  stagger: { amount: 0.62 },
-                  ease: "power4.out",
-                  onComplete: () => restoreText(self),
-                });
-              }
-
-              const positions = wordPositions(element);
-              preservesLayout = positions.length === originalPositions.length && positions.every(([left, top], index) =>
-                Math.abs(left - originalPositions[index][0]) <= 1 && Math.abs(top - originalPositions[index][1]) <= 1
-              );
-
-              if (!preservesLayout) return;
-
-              const stagger = { amount: element.matches("h2, h3") ? 0.4 : 0.28 };
-              return blurReveal(self.words, direction, delay, stagger, () => restoreText(self));
-            },
+        if (!SplitText || !element.matches("h1, h2")) {
+          gsap.fromTo(element, { opacity: 0, y: 22 }, {
+            opacity: 1,
+            y: 0,
+            delay,
+            duration: 1,
+            ease: "power3.out",
+            overwrite: "auto",
+            clearProps: "opacity,transform",
           });
-
-          if (preservesLayout) {
-            activeSplits.set(element, split);
-          } else {
-            split.revert();
-            activeSplits.delete(element);
-            blurReveal(element, direction, delay, 0, () => gsap.set(element, { clearProps: "opacity,transform,filter" }));
-          }
           return;
         }
 
-        gsap.fromTo(element, { opacity: 0, y: 12 * direction }, {
+        const split = SplitText.create(element, {
+          type: "lines,words",
+          tag: "span",
+          linesClass: "reveal-line",
+          wordsClass: "reveal-word",
+          reduceWhiteSpace: false,
+        });
+        activeSplits.set(element, split);
+        gsap.set(element, { clearProps: "opacity" });
+        gsap.fromTo(split.words, { opacity: 0, y: element === heroTitle ? "0.55em" : "0.4em" }, {
           opacity: 1,
           y: 0,
           delay,
-          duration: element === heroLead ? 0.56 : 0.36,
-          ease: "power2.out",
-          overwrite: "auto",
-          clearProps: "opacity,transform",
+          duration: element === heroTitle ? 1.2 : 1.05,
+          stagger: element === heroTitle ? 0.075 : 0.05,
+          ease: "power3.out",
+          onComplete: () => {
+            activeSplits.delete(element);
+            split.revert();
+          },
         });
       });
 
-      context.add("revealPanel", ({ element, x, yPercent }) => {
-        gsap.fromTo(element, { opacity: 0, x, yPercent, scale: 0.98 }, {
+      context.add("revealPanel", ({ element, yPercent }) => {
+        if (revealed.has(element)) return;
+        revealed.add(element);
+        gsap.fromTo(element, { opacity: 0, yPercent, scale: 0.985 }, {
           opacity: 1,
-          x: 0,
           yPercent: 0,
           scale: 1,
-          duration: 0.85,
+          duration: 1.2,
           ease: "power3.out",
           overwrite: "auto",
         });
       });
-
-      const watchEntrance = (element, enter) => {
-        const reveal = (trigger) => {
-          if (!intro.open && !ScrollTrigger.isRefreshing && trigger.isActive) enter(trigger.direction);
-        };
-
-        ScrollTrigger.create({
-          trigger: element,
-          pinnedContainer: pinned && stage.contains(element) ? stage : undefined,
-          start: "top bottom",
-          end: () => `bottom ${header.offsetHeight}`,
-          onEnter: reveal,
-          onEnterBack: reveal,
-        });
-      };
-
-      text.forEach((element) => watchEntrance(element, (direction) => context.revealText(element, direction)));
-      panels.forEach((panel) => watchEntrance(panel.element, () => context.revealPanel(panel)));
 
       const benefits = document.querySelector(".benefits-grid");
       gsap.timeline({
@@ -291,7 +219,7 @@
           trigger: benefits,
           start: "top 98%",
           end: "top 63%",
-          scrub: 0.4,
+          scrub: 0.7,
           invalidateOnRefresh: true,
         },
       })
@@ -306,37 +234,58 @@
       });
 
       ScrollTrigger.refresh();
-      if (intro.open) alignHash();
+      alignHash();
       ScrollTrigger.update();
 
-      const isVisible = (element) => {
-        const bounds = element.getBoundingClientRect();
-        return bounds.top < window.innerHeight && bounds.bottom > header.offsetHeight;
-      };
-      const visible = text.filter(isVisible);
-      const visiblePanels = panels.filter((panel) => isVisible(panel.element));
-      const openAtHero = visible.includes(heroTitle);
-      let openingPlayed = false;
+      const isBelow = (element) => element.getBoundingClientRect().top >= window.innerHeight;
+      const isVisible = (element) => !isBelow(element) && element.getBoundingClientRect().bottom > header.offsetHeight;
+      const reveals = new Map(text.map((element) => [element, (delay) => context.revealText(element, delay)]));
+      panels.forEach((panel) => reveals.set(panel.element, () => context.revealPanel(panel)));
+
+      // Observa fora da linha principal e escalona os itens que chegam juntos.
+      const entrances = new IntersectionObserver((entries) => {
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach(({ target }, index) => {
+            entrances.unobserve(target);
+            reveals.get(target)(Math.min(index * 0.08, 0.32));
+          });
+      }, { rootMargin: "0px 0px -8% 0px" });
+
+      const openAtHero = isVisible(heroTitle);
+      const openingElements = openAtHero ? [headerInner, heroPhoto, ...heroButtons] : [headerInner];
+      let openingPlayed = !intro.open;
+
+      // Sem a abertura, o que já está na tela permanece visível.
+      const pending = Array.from(reveals.keys())
+        .filter((element) => !revealed.has(element) && (intro.open || isBelow(element)));
+      gsap.set(pending, { opacity: 0 });
+      if (!intro.open) {
+        reveals.forEach((_reveal, element) => {
+          if (!pending.includes(element)) revealed.add(element);
+        });
+      }
+
+      const observePending = () => pending
+        .filter((element) => !revealed.has(element))
+        .forEach((element) => entrances.observe(element));
 
       context.add("revealOpening", () => {
         if (openingPlayed) return;
         openingPlayed = true;
 
         const opening = gsap.timeline({ defaults: { ease: "power3.out", clearProps: "opacity,transform" } });
-        opening.fromTo(headerInner, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.52 });
+        opening.fromTo(headerInner, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 1 }, 0.35);
 
         if (openAtHero) {
           opening
-            .fromTo(heroPhoto, { opacity: 0, scale: 1.045, transformOrigin: "50% 0%" }, { opacity: 1, scale: 1, duration: 1.14 }, 0.05)
-            .fromTo(heroButtons, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.52, stagger: 0.07 }, 0.58);
+            .fromTo(heroPhoto, { opacity: 0, scale: 1.05, transformOrigin: "50% 0%" }, { opacity: 1, scale: 1, duration: 1.9 }, 0)
+            .fromTo(heroButtons, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, stagger: 0.09 }, 0.85);
+          context.revealText(heroTitle, 0.35);
+          context.revealText(heroLead, 0.7);
         }
 
-        gsap.set(visible, { clearProps: "opacity" });
-        visible.forEach((element, index) => {
-          const delay = element === heroTitle ? 0.18 : element === heroLead ? 0.49 : index * 0.04;
-          context.revealText(element, 1, delay);
-        });
-        visiblePanels.forEach((panel) => context.revealPanel(panel));
+        observePending();
       });
 
       const startOpening = (event) => {
@@ -346,41 +295,36 @@
       };
 
       const finishIntro = () => {
-        ScrollTrigger.refresh();
-        alignHash();
+        if (location.hash) {
+          ScrollTrigger.refresh();
+          alignHash();
+        }
         context.revealOpening();
       };
 
       if (intro.open) {
-        const openingElements = openAtHero ? [headerInner, heroPhoto, ...heroButtons] : [headerInner];
-        gsap.set([...visible, ...openingElements, ...visiblePanels.map((panel) => panel.element)], { opacity: 0 });
+        gsap.set(openingElements, { opacity: 0 });
         intro.addEventListener("animationstart", startOpening);
         intro.addEventListener("close", finishIntro, { once: true });
+        if (intro.classList.contains("is-leaving")) context.revealOpening();
+      } else {
+        observePending();
       }
-
-      const faq = document.querySelector(".faq-list");
-      let faqHeight = faq.offsetHeight;
-      const faqResize = new ResizeObserver(() => {
-        const height = faq.offsetHeight;
-        if (height === faqHeight) return;
-        faqHeight = height;
-
-        ScrollTrigger.getAll()
-          .filter(({ trigger }) => trigger?.closest?.("#contato"))
-          .forEach((trigger) => trigger.refresh());
-      });
-      faqResize.observe(faq);
 
       return () => {
         activeSplits.forEach((split) => split.revert());
         root.classList.remove("has-scroll-smoother");
         process.classList.remove("has-pinned-steps");
         benefits.classList.remove("is-cycling");
+        stopAnchorScroll();
+        window.removeEventListener("wheel", stopAnchorScroll);
+        window.removeEventListener("keydown", stopAnchorScroll);
+        window.removeEventListener("pointerdown", stopAnchorScroll);
         document.removeEventListener("click", navigateAnchor);
         window.removeEventListener("hashchange", alignHash);
         intro.removeEventListener("animationstart", startOpening);
         intro.removeEventListener("close", finishIntro);
-        faqResize.disconnect();
+        entrances.disconnect();
       };
     });
   });
