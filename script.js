@@ -12,6 +12,61 @@ const destinations = {
   },
 };
 
+// Endereço limpo: a página principal não mostra "index.html" nem o nome da seção.
+const homePath = (path) => path.replace(/index\.html$/, "");
+const sectionFromHash = (hash) => (hash ? document.getElementById(hash.slice(1)) : null);
+
+function cleanAddress() {
+  const path = location.protocol === "file:" ? location.pathname : homePath(location.pathname);
+  try {
+    history.replaceState(history.state, "", path + location.search);
+  } catch {
+    // Alguns navegadores não permitem a troca em arquivos abertos do computador.
+  }
+}
+
+// O motion.js substitui esta função quando a rolagem suave está ativa.
+let scrollToSection = (target, animate) => {
+  const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
+};
+
+let sectionFocus = null;
+let openingSection = sectionFromHash(location.hash);
+cleanAddress();
+
+const pageIntro = document.getElementById("page-intro");
+function showOpeningSection() {
+  if (openingSection) scrollToSection(openingSection, false);
+  openingSection = null;
+}
+
+if (pageIntro.open) pageIntro.addEventListener("close", showOpeningSection, { once: true });
+else window.addEventListener("load", () => document.fonts.ready.then(showOpeningSection));
+
+window.addEventListener("hashchange", () => {
+  const target = sectionFromHash(location.hash);
+  cleanAddress();
+  if (target) scrollToSection(target, false);
+});
+
+document.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  const link = event.target.closest("a[href]");
+  if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+  if (link.origin !== location.origin || homePath(link.pathname) !== homePath(location.pathname)) return;
+
+  const target = sectionFromHash(link.hash);
+  if (!target) return;
+
+  event.preventDefault();
+  sectionFocus = target;
+  target.focus({ preventScroll: true });
+  sectionFocus = null;
+  scrollToSection(target, true);
+});
+
 const header = document.querySelector(".site-header");
 const navigation = document.getElementById("menu-principal");
 const menuToggle = document.querySelector(".menu-toggle");

@@ -76,7 +76,6 @@
 
       const root = document.documentElement;
       let smoother;
-      let anchorFocus;
       let anchorScroll;
 
       if (smoothDesktop && ScrollSmoother) {
@@ -88,7 +87,7 @@
           ease: "expo",
           effects: true,
           onUpdate: scheduleNavigationUpdate,
-          onFocusIn: (_smoother, event) => event.target !== anchorFocus,
+          onFocusIn: (_smoother, event) => event.target !== sectionFocus,
         });
       }
 
@@ -112,42 +111,20 @@
             if (Math.abs(window.scrollY - top) > 1) smoother.scrollTo(top, false);
           }
         } else {
-          target.scrollIntoView({ behavior: "instant" });
+          target.scrollIntoView({ behavior: animate ? "smooth" : "instant" });
         }
       };
 
       // Qualquer gesto do visitante interrompe a rolagem automática.
       const stopAnchorScroll = () => anchorScroll?.kill();
 
-      const alignHash = () => {
-        const target = document.getElementById(location.hash.slice(1));
-        if (target) scrollToTarget(target, false);
-      };
-
-      const navigateAnchor = (event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-        const link = event.target.closest('a[href^="#"]');
-        if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
-
-        const target = document.getElementById(link.hash.slice(1));
-        if (!target) return;
-
-        event.preventDefault();
-        if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-
-        anchorFocus = target;
-        target.focus({ preventScroll: true });
-        anchorFocus = null;
-        scrollToTarget(target, true);
-      };
+      const defaultScroll = scrollToSection;
+      scrollToSection = scrollToTarget;
 
       if (smoother) {
-        document.addEventListener("click", navigateAnchor);
         window.addEventListener("wheel", stopAnchorScroll, { passive: true });
         window.addEventListener("keydown", stopAnchorScroll);
         window.addEventListener("pointerdown", stopAnchorScroll);
-        window.addEventListener("hashchange", alignHash);
       }
 
       const pinned = roomy && pinSteps(compact);
@@ -234,7 +211,7 @@
       });
 
       ScrollTrigger.refresh();
-      alignHash();
+      if (openingSection) scrollToTarget(openingSection, false);
       ScrollTrigger.update();
 
       const isBelow = (element) => element.getBoundingClientRect().top >= window.innerHeight;
@@ -294,13 +271,7 @@
         }
       };
 
-      const finishIntro = () => {
-        if (location.hash) {
-          ScrollTrigger.refresh();
-          alignHash();
-        }
-        context.revealOpening();
-      };
+      const finishIntro = () => context.revealOpening();
 
       if (intro.open) {
         gsap.set(openingElements, { opacity: 0 });
@@ -320,8 +291,7 @@
         window.removeEventListener("wheel", stopAnchorScroll);
         window.removeEventListener("keydown", stopAnchorScroll);
         window.removeEventListener("pointerdown", stopAnchorScroll);
-        document.removeEventListener("click", navigateAnchor);
-        window.removeEventListener("hashchange", alignHash);
+        scrollToSection = defaultScroll;
         intro.removeEventListener("animationstart", startOpening);
         intro.removeEventListener("close", finishIntro);
         entrances.disconnect();

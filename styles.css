@@ -321,6 +321,12 @@ html:has(.preloader[open]) {
 }
 
 .button {
+  --fill: var(--ink);
+  --fill-text: var(--paper);
+  --glow: rgb(20 18 18 / 28%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -350,19 +356,9 @@ html:has(.preloader[open]) {
   color: var(--ink);
 }
 
-.button-amber:hover, .button-login:hover {
-  border-color: #ffd293;
-  background: #ffd293;
-}
-
 .button-outline-light {
   border-color: rgb(240 240 240 / 48%);
   background: rgb(20 18 18 / 14%);
-}
-
-.button-outline-light:hover {
-  border-color: var(--paper);
-  background: rgb(240 240 240 / 12%);
 }
 
 .button-dark {
@@ -371,18 +367,72 @@ html:has(.preloader[open]) {
   color: var(--paper);
 }
 
-.button-dark:hover {
-  border-color: #322e2e;
-  background: #322e2e;
-}
-
 .button-outline-dark {
   border-color: rgb(20 18 18 / 57%);
 }
 
-.button-outline-dark:hover {
-  border-color: var(--ink);
-  background: rgb(20 18 18 / 8%);
+.button-amber {
+  --glow: rgb(255 180 76 / 42%);
+}
+
+.button-login, .button-dark {
+  --fill: var(--amber);
+  --fill-text: var(--ink);
+  --glow: rgb(255 180 76 / 36%);
+}
+
+.button-outline-light {
+  --fill: var(--paper);
+  --fill-text: var(--ink);
+  --glow: rgb(240 240 240 / 24%);
+}
+
+.button::before {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: var(--fill-y, 50%);
+  inset-inline-start: var(--fill-x, 50%);
+  inline-size: 225%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fill);
+  transform: translate(-50%, -50%) scale(0);
+  content: "";
+}
+
+.button-wave {
+  position: absolute;
+  z-index: -1;
+  inline-size: 225%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    color: var(--fill-text);
+    box-shadow: 0 0.5rem 1.75rem var(--glow);
+  }
+
+  .button:not(:disabled):hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .button-outline-light:hover {
+    border-color: var(--paper);
+  }
+
+  .button-outline-dark:hover {
+    border-color: var(--ink);
+  }
+
+  .menu-toggle:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
 }
 
 .menu-toggle {
@@ -1498,12 +1548,16 @@ a, button, summary, label {
 
   /* "scale" fica separado do "transform" usado pelo GSAP. */
   .button, .menu-toggle {
-    transition: scale 0.35s var(--ease-out), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    transition: scale 0.35s var(--ease-out), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.4s ease;
+  }
+
+  .button::before {
+    transition: transform 0.65s var(--ease-out);
   }
 
   .button:active, .menu-toggle:active {
     scale: 0.965;
-    transition-duration: 0.12s, 0.3s, 0.3s, 0.3s;
+    transition-duration: 0.12s, 0.3s, 0.3s, 0.3s, 0.4s;
   }
 
   .main-nav a, .footer-nav a, .footer-legal a, .footer-legal button {
