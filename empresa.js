@@ -16,19 +16,23 @@ const rotulos = {
   encarregado: "nome do encarregado",
 };
 
-document.querySelectorAll("[data-empresa]").forEach((element) => {
-  const campo = element.dataset.empresa;
-  const valor = empresa[campo].trim();
+function preencherEmpresa(root) {
+  root.querySelectorAll("[data-empresa]").forEach((element) => {
+    const campo = element.dataset.empresa;
+    const valor = empresa[campo].trim();
 
-  if (!valor) {
-    element.textContent = `[preencher ${rotulos[campo]}]`;
-    element.classList.add("legal-missing");
-  } else if (campo === "emailPrivacidade") {
-    const link = document.createElement("a");
-    link.href = `mailto:${valor}`;
-    link.textContent = valor;
-    element.replaceChildren(link);
-  } else {
-    element.textContent = valor;
-  }
-});
+    if (!valor) {
+      element.textContent = `[preencher ${rotulos[campo]}]`;
+      element.classList.add("legal-missing");
+    } else if (campo === "emailPrivacidade") {
+      const link = document.createElement("a");
+      link.href = `mailto:${valor}`;
+      link.textContent = valor;
+      element.replaceChildren(link);
+    } else {
+      element.textContent = valor;
+    }
+  });
+}
+
+preencherEmpresa(document);
