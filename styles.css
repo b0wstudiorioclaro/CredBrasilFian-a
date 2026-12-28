@@ -77,6 +77,51 @@ img {
   display: block;
 }
 
+/* Barra de rolagem: marcador amarelo, trilho invisível. */
+html {
+  scrollbar-color: var(--amber) transparent;
+}
+
+.page-scrollbar {
+  display: none;
+}
+
+@media (scripting: enabled) and (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+
+  .page-scrollbar:not([hidden]) {
+    position: fixed;
+    z-index: 5;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: block;
+    inline-size: 1rem;
+    touch-action: none;
+  }
+
+  .page-scrollbar::before {
+    position: absolute;
+    inset: 4px 4px 4px auto;
+    inline-size: 6px;
+    border-radius: 999px;
+    background: var(--amber);
+    transition: inline-size 0.2s ease;
+    content: "";
+  }
+
+  .page-scrollbar:hover::before, .page-scrollbar.is-dragging::before {
+    inline-size: 10px;
+  }
+}
+
+@media print {
+  .page-scrollbar {
+    display: none !important;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
